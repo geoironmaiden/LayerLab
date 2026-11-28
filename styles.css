@@ -5,3 +5,14 @@
 @media(max-width:540px){main{padding:23px 15px 0}.topbar{padding:0 15px}.brand .eyebrow{letter-spacing:1.2px;font-size:8px}.brand strong{font-size:22px}.top-actions .btn-quiet{display:none}.privacy-pill{font-size:8px;letter-spacing:0;padding:8px}.panel{padding:15px;border-radius:11px}.field-pair{gap:9px}.page-intro p{font-size:12px}.priority-inner{padding:12px;min-height:109px}.metric strong{font-size:23px}.guide{padding:18px}.guide-cards{grid-template-columns:1fr;gap:15px}.guide-cards>div{gap:4px}.footer{flex-direction:column}.tab{padding:12px 11px}.ready-tag{display:none}.results-header{display:block}.confidence{display:inline-block;margin-top:12px}.export-buttons .btn{min-width:calc(50% - 7px)}}
 
 .export-base{display:block;margin-top:12px}.export-base input{font:500 11px ui-monospace,monospace}.export-base>span{font-size:10px}.export-zone{scroll-margin-top:20px}
+
+/* LayerLab multilingual switcher (Georgian / English / Russian) */
+.language-picker{display:flex;align-items:center;gap:4px;background:#0c1e2b;border:1px solid #2d4b56;border-radius:12px;padding:4px;flex-shrink:0}
+.language-option{display:flex;gap:5px;align-items:center;justify-content:center;min-width:48px;min-height:44px;padding:6px 8px;color:#9eb8c2;border:1px solid transparent;background:transparent;border-radius:8px;font-size:11px;font-weight:800;cursor:pointer;transition:background .18s,border-color .18s}
+.language-option>span:first-child{font-size:19px;line-height:1}
+.language-option.selected{color:#e7fff9;background:#163b40;border-color:#56cdbd}
+.language-option:hover{background:#244451;color:#fff}
+.language-option:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+html[lang="ka"]{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+@media(max-width:1050px){.top-actions{gap:8px}.language-option{min-width:44px;padding:5px}.privacy-pill{display:none}}
+@media(max-width:540px){.language-picker{gap:2px;padding:3px}.language-option{min-width:40px;min-height:44px;flex-direction:column;gap:0;font-size:9px}.language-option>span:first-child{font-size:17px}}
