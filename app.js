@@ -1,4 +1,5 @@
 import {analyzeModel,ModelViewer} from './model.js';
+import {tr,translateMessage,setLanguage,getLanguage,applyTranslations} from './i18n.js';
 import {PRINTERS,MATERIALS,MODES,recommend,materialDefaultFlow,settingsRows,exportProcess,exportFilament,exportReport} from './engine.js';
 const $=id=>document.getElementById(id);
 const els={};
@@ -11,26 +12,27 @@ function setPrinterDefaults(){const p=PRINTERS[els.printerSelect.value]||PRINTER
 function setMaterialDefaults(){const m=MATERIALS[els.filamentSelect.value]||MATERIALS.custom;els.customFilamentName.value=m.label;els.density.value=m.density;els.nozzleMin.value=m.range[0];els.nozzleMax.value=m.range[1];els.bedMin.value=m.bed[0];els.bedMax.value=m.bed[1];els.maxFlow.value=materialDefaultFlow(m,num('nozzleSelect'));state.flowUserEdited=false;if(els.filamentSelect.value==='custom')els.materialDetails.open=true;}
 function escapeHtml(t){return String(t??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));}
 function render(){
- const r=state.result=recommend(config(),state.model);els.resultName.textContent=`${r.mode.name} / ${r.mat.label}`;els.resultDescription.textContent=r.mode.description;
+ const r=state.result=recommend(config(),state.model);els.resultName.textContent=`${tr(r.mode.name)} / ${tr(r.mat.label)}`;els.resultDescription.textContent=translateMessage(r.mode.description);
  els.metricLayer.innerHTML=`${fmt(r.layer)} <em>mm</em>`;els.metricNozzle.innerHTML=`${fmt(r.temps.nozzle)} <em>°C</em>`;els.metricBed.innerHTML=`${fmt(r.temps.bed)} <em>°C</em>`;els.metricFlow.innerHTML=`${fmt(r.maxFlow)} <em>mm³/s</em>`;
- els.settingsTable.innerHTML=settingsRows(r,state.activeTab).map(([k,v])=>`<div class="item"><span>${escapeHtml(k)}</span><strong>${escapeHtml(v)}</strong></div>`).join('');
- const warn=r.warnings.map(s=>`<div class="tip warn">⚠ ${escapeHtml(s)}</div>`);const tip=r.tips.map(s=>`<div class="tip">↗ ${escapeHtml(s)}</div>`);
- if(r.mat.notes)tip.unshift(`<div class="tip">ⓘ ${escapeHtml(r.mat.notes)}</div>`);
- els.advice.innerHTML=[...warn,...tip].join('');els.confidence.textContent='STARTING PROFILE · CALIBRATE';
+ els.settingsTable.innerHTML=settingsRows(r,state.activeTab).map(([k,v])=>`<div class="item"><span>${escapeHtml(tr(k))}</span><strong>${escapeHtml(translateMessage(v))}</strong></div>`).join('');
+ const warn=r.warnings.map(s=>`<div class="tip warn">⚠ ${escapeHtml(translateMessage(s))}</div>`);const tip=r.tips.map(s=>`<div class="tip">↗ ${escapeHtml(translateMessage(s))}</div>`);
+ if(r.mat.notes)tip.unshift(`<div class="tip">ⓘ ${escapeHtml(translateMessage(r.mat.notes))}</div>`);
+ els.advice.innerHTML=[...warn,...tip].join('');els.confidence.textContent=tr('STARTING PROFILE · CALIBRATE');
  if(state.model)renderModelSummary(r);
+ applyTranslations();
  try{localStorage.setItem('layerlab-settings',JSON.stringify(config()));}catch{}
 }
-function renderModelSummary(r){const m=state.model;els.modelName.textContent=m.name;els.modelSize.textContent=`${(m.bytes/1024).toFixed(1)} KB · ${m.extension.toUpperCase()} · Local analysis`;
+function renderModelSummary(r){const m=state.model;els.modelName.textContent=m.name;els.modelSize.textContent=`${(m.bytes/1024).toFixed(1)} KB · ${m.extension.toUpperCase()} · ${tr('Local analysis')}`;
  els.dimensionsText.textContent=`${m.size.map(v=>fmt(v.toFixed(1))).join(' × ')} mm`;
- els.trianglesText.textContent=fmt(m.count);els.fitText.textContent=r.fit.fits?r.fit.current?'Fits ✓':'Rotate 90°':'Too large ✕';els.fitText.style.color=r.fit.fits?'#baf1a6':'#ffc978';
+ els.trianglesText.textContent=fmt(m.count);els.fitText.textContent=r.fit.fits?r.fit.current?tr('Fits ✓'):tr('Rotate 90°'):tr('Too large ✕');els.fitText.style.color=r.fit.fits?'#baf1a6':'#ffc978';
  els.volumeText.textContent=`≈ ${fmt(m.volume/1000)} cm³ shell*`;
- const msgs=[r.fit.fits?'<div class="notice good">Build volume fit passes the bounding-box check; confirm placement and orientation in OrcaSlicer.</div>':'<div class="notice">Current object is too large for this build volume. It must be scaled, split or moved to a larger machine.</div>','<div class="notice">*Enclosed shell volume is derived from triangle geometry. It is NOT filament usage, and may be invalid if the mesh is not watertight.</div>'];
+ const msgs=[r.fit.fits?`<div class="notice good">${tr('Build volume fit passes the bounding-box check; confirm placement and orientation in OrcaSlicer.')}</div>`:`<div class="notice">${tr('Current object is too large for this build volume. It must be scaled, split or moved to a larger machine.')}</div>`,`<div class="notice">${tr('*Enclosed shell volume is derived from triangle geometry. It is NOT filament usage, and may be invalid if the mesh is not watertight.')}</div>`];
  els.modelAlerts.innerHTML=msgs.join('');
 }
 function setModelVisible(visible){els['empty-model'].classList.toggle('hidden',visible);els['viewer-wrap'].classList.toggle('hidden',!visible);els.modelSummary.classList.toggle('hidden',!visible);}
-async function openModel(file){if(!file)return;els.fileError.classList.add('hidden');if(state.loading)return;state.loading=true;els.fileError.textContent='Analyzing model locally…';els.fileError.classList.remove('hidden');
+async function openModel(file){if(!file)return;els.fileError.classList.add('hidden');if(state.loading)return;state.loading=true;els.fileError.textContent=tr('Analyzing model locally…');els.fileError.classList.remove('hidden');
  try{const model=await analyzeModel(file);state.model=model;setModelVisible(true);state.viewer.show(model);els.fileError.classList.add('hidden');render();}
- catch(e){els.fileError.textContent=e.message||'This model could not be read.';els.fileError.classList.remove('hidden');}
+ catch(e){els.fileError.textContent=translateMessage(e.message||'This model could not be read.');els.fileError.classList.remove('hidden');}
  finally{state.loading=false;els.modelFile.value='';}
 }
 function clearModel(){state.model=null;setModelVisible(false);els.modelSummary.classList.add('hidden');els.fileError.classList.add('hidden');render();}
@@ -41,6 +43,7 @@ function downloadReport(){const r=dataReady(),report=exportReport(r,state.model)
  const lines=[`LAYERLAB / PRINT PROFILE REPORT`,`=================================`,`Model: ${state.model?.name||'No model uploaded'}`,`Machine: ${r.printer.name} / ${r.nozzle} mm nozzle`,`Filament: ${r.mat.label}`,`Mode: ${r.mode.name}`,``,`Quality`,`  Layer height: ${r.layer} mm`,`  First layer height: ${r.firstLayer} mm`,`  Line width: ${r.lineWidth} mm`,`  Walls: ${r.walls}`,`  Top/bottom solid layers: ${r.topLayers}/${r.bottomLayers}`,`  Infill: ${r.infill}% ${r.pattern}`,``,`Filament`,`  Nozzle initial/other: ${r.temps.nozzleInitial}/${r.temps.nozzle} °C`,`  Bed initial/other: ${r.temps.bedInitial}/${r.temps.bed} °C`,`  Max volumetric flow: ${r.maxFlow} mm³/s`,`  Cooling range: ${r.fanMin}–${r.fanMax}%`,``,`Speed`,`  Outer/inner wall: ${r.speeds.outer}/${r.speeds.inner} mm/s`,`  Actual outer flow ceiling: ≈${r.effectiveOuter} mm/s`,`  Sparse infill/top: ${r.speeds.sparse}/${r.speeds.top} mm/s`,`  Travel: ${r.speeds.travel} mm/s`,``,`Acceleration`,`  Normal: ${r.acceleration.normal} mm/s²`,`  Outer wall: ${r.acceleration.outer} mm/s²`,`  Top surface: ${r.acceleration.top} mm/s²`,``,`Supports: ${r.supports}`,`Brim: ${r.brim?'5 mm':'No'}`,``,`Warnings:`,...(r.warnings.length?r.warnings.map(x=>`  - ${x}`):['  None from basic checks']),``,`Notes:`,...r.tips.map(x=>`  - ${x}`),``,`CRITICAL: NOT sliced. Exact print time, supports, filament mass, and toolpaths must be verified in your slicer.`, ``,`Machine-readable data follows:`,JSON.stringify(report,null,2)].join('\n');
  download(`LayerLab_${r.mode.name}_Report.txt`,lines,'text/plain;charset=utf-8');}
 function bindEvents(){
+ for(const button of document.querySelectorAll('[data-language]'))button.addEventListener('click',()=>{setLanguage(button.dataset.language);render();});
  els.dropzone.addEventListener('click',e=>{if(e.target.closest('button'))return;els.modelFile.click();});els.dropzone.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();els.modelFile.click();}});
  els.modelFile.addEventListener('change',e=>openModel(e.target.files?.[0]));
  for(const evt of ['dragenter','dragover'])els.dropzone.addEventListener(evt,e=>{e.preventDefault();els.dropzone.classList.add('drag');});
