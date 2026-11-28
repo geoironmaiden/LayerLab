@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#091622">
+  <meta name="description" content="LayerLab is a private browser-based 3D print profile advisor. Analyze STL, OBJ and 3MF models and generate quality, balanced, speed or strength-oriented OrcaSlicer starting presets.">
+  <title>LayerLab — 3D Print Profile Studio</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="rail" aria-label="Main navigation">
+      <a class="mark" href="#workspace" aria-label="LayerLab home"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="m20 3 15 8.7v17.6L20 38 5 29.3V11.7Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m5 12 15 9 15-9M20 21v17M12 16l15-9" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></a>
+      <a class="navlink active" href="#workspace" title="Workspace" aria-label="Workspace"><span>◫</span></a>
+      <a class="navlink" href="#results" title="Recommendations" aria-label="Recommendations"><span>≋</span></a>
+      <a class="navlink" href="#guide" title="Guide" aria-label="Guide"><span>?</span></a>
+      <span class="rail-spacer"></span><span class="rail-bottom" title="Local processing">◉</span>
+    </aside>
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="brand"><div class="eyebrow">WORKSHOP / PRINT PROFILE STUDIO</div><strong>Layer<span>Lab</span></strong><span class="version">v1.0</span></div>
+        <div class="top-actions"><span class="privacy-pill"><span class="dot"></span> LOCAL PROCESSING</span><button id="resetBtn" type="button" class="btn btn-quiet">↺ Reset workspace</button></div>
+      </header>
+      <main id="workspace">
+        <div class="page-intro"><div><div class="eyebrow accent">3D PRINTING / PROFILE GENERATOR</div><h1>Better prints start <em>here.</em></h1><p>Upload a model, choose your machine and filament, then get practical slicer settings tuned for your priorities.</p></div><div class="intro-badge"><div class="tiny">WORKFLOW</div><strong>01 <span>→</span> 02 <span>→</span> 03</strong><small>Analyze · Configure · Export</small></div></div>
+        <div class="workspace-grid">
+          <div class="column-left">
+            <section class="panel model-panel" aria-labelledby="model-title">
+              <div class="panel-heading"><div><span class="step">01</span><h2 id="model-title">Your 3D model</h2></div><span class="panel-caption">STL / OBJ / 3MF</span></div>
+              <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Upload a 3D model STL, OBJ or 3MF">
+                <input id="modelFile" type="file" accept=".stl,.obj,.3mf" class="visually-hidden" aria-label="Choose model file">
+                <div id="empty-model" class="upload-empty"><div class="upload-icon">⬡</div><strong>Drop your 3D model here</strong><span>or click to browse files</span><small>Processed entirely on your device · Max 60 MB</small></div>
+                <div id="viewer-wrap" class="viewer-wrap hidden"><canvas id="modelCanvas" width="820" height="540" aria-label="Rotatable 3D model preview"></canvas><div class="viewer-top"><span class="viewer-tag">GEOMETRY PREVIEW</span><button id="changeModelBtn" type="button" class="viewer-change">Replace model ↗</button></div><div class="viewer-bottom">DRAG TO ROTATE · SCROLL TO ZOOM</div></div>
+              </div>
+              <div id="modelSummary" class="model-summary hidden" aria-live="polite"><div class="file-row"><div class="file-icon">▣</div><div class="file-main"><strong id="modelName">—</strong><small id="modelSize">—</small></div><button id="clearModelBtn" class="icon-btn" type="button" aria-label="Remove model">×</button></div><div class="stat-grid"><div><small>DIMENSIONS</small><strong id="dimensionsText">—</strong></div><div><small>FACETS</small><strong id="trianglesText">—</strong></div><div><small>BUILD PLATE FIT</small><strong id="fitText">—</strong></div><div><small>GEOMETRY</small><strong id="volumeText">—</strong></div></div><div id="modelAlerts" class="model-alerts"></div></div>
+              <div id="fileError" class="inline-error hidden" role="alert"></div>
+              <div class="micro-note"><span class="mini-lock">♙</span> Your model stays inside your browser. Nothing is uploaded to a server.</div>
+            </section>
+            <section class="panel" aria-labelledby="printer-title"><div class="panel-heading"><div><span class="step">02</span><h2 id="printer-title">Printer & materials</h2></div></div>
+              <div class="field-stack">
+                <label class="field"><span>3D printer</span><select id="printerSelect"><option value="flashforge5mpro">Flashforge Adventurer 5M Pro</option><option value="flashforge5m">Flashforge Adventurer 5M</option><option value="bambua1">Bambu Lab A1</option><option value="bambup1s">Bambu Lab P1S</option><option value="prusamk4s">Original Prusa MK4S</option><option value="crealityk1">Creality K1</option><option value="custom">Custom FDM printer</option></select></label>
+                <div class="field-pair"><label class="field"><span>Nozzle diameter</span><select id="nozzleSelect"><option value="0.25">0.25 mm</option><option value="0.4">0.4 mm</option><option value="0.6" selected>0.6 mm</option><option value="0.8">0.8 mm</option></select></label><label class="field"><span>Nozzle material</span><select id="nozzleMaterial"><option value="hardened" selected>Hardened steel</option><option value="brass">Brass</option><option value="other">Other</option></select></label></div>
+                <details id="customPrinter" class="details" hidden><summary>Custom machine dimensions & limits</summary><div class="field-triple"><label class="field"><span>X (mm)</span><input id="bedX" type="number" min="50" max="1000" value="220"></label><label class="field"><span>Y (mm)</span><input id="bedY" type="number" min="50" max="1000" value="220"></label><label class="field"><span>Z (mm)</span><input id="bedZ" type="number" min="50" max="1000" value="220"></label></div><div class="field-pair"><label class="field"><span>Travel limit mm/s</span><input id="machineTravel" type="number" min="30" max="1000" value="500"></label><label class="field"><span>Acceleration mm/s²</span><input id="machineAccel" type="number" min="100" max="30000" value="10000"></label></div><label class="checkbox-label"><input id="directDrive" type="checkbox" checked> Direct-drive extruder</label><label class="checkbox-label"><input id="enclosed" type="checkbox" checked> Enclosed printer</label></details>
+                <div class="separator"></div>
+                <label class="field"><span>Filament</span><select id="filamentSelect"><option value="inlandpla">Inland PLA Pro / PLA+</option><option value="pla">Generic PLA</option><option value="petg">Generic PETG</option><option value="abs">Generic ABS</option><option value="asa">Generic ASA</option><option value="tpu">Generic TPU 95A</option><option value="placf">PLA-CF</option><option value="custom">Custom material</option></select></label>
+                <div class="field-pair"><label class="field"><span>Build plate</span><select id="plateSelect"><option value="textured">Textured PEI</option><option value="smooth">Smooth PEI</option><option value="other">Other</option></select></label><label class="field"><span>Spool price (USD / kg)</span><input id="spoolPrice" type="number" min="0" max="1000" step="0.5" value="20"></label></div>
+                <details class="details" id="materialDetails"><summary>Material specifications & override</summary><p class="hint">Use the exact label on your spool when it differs from these starting points.</p><div class="field-pair"><label class="field"><span>Filament name</span><input id="customFilamentName" type="text" value="Inland PLA Pro"></label><label class="field"><span>Density (g/cm³)</span><input id="density" type="number" min="0.5" max="3" step="0.01" value="1.24"></label></div><div class="field-pair"><label class="field"><span>Nozzle low (°C)</span><input id="nozzleMin" type="number" min="150" max="400" value="205"></label><label class="field"><span>Nozzle high (°C)</span><input id="nozzleMax" type="number" min="150" max="400" value="225"></label><label class="field"><span>Bed low (°C)</span><input id="bedMin" type="number" min="0" max="150" value="45"></label><label class="field"><span>Bed high (°C)</span><input id="bedMax" type="number" min="0" max="150" value="60"></label></div><label class="field"><span>Max flow starting limit (mm³/s)</span><input id="maxFlow" type="number" min="1" max="50" step="0.5" value="16"></label></details>
+              </div>
+            </section>
+          </div>
+          <div class="column-right">
+            <section class="panel priorities-panel" aria-labelledby="priority-title"><div class="panel-heading"><div><span class="step">03</span><h2 id="priority-title">Choose your print priority</h2></div><span class="panel-caption">4 TARGET MODES</span></div>
+              <div class="priority-grid" role="radiogroup" aria-label="Print priority"><label class="priority"><input type="radio" name="priority" value="balanced" checked><span class="priority-inner"><span class="priority-icon">⚖</span><strong>Balanced</strong><small>Reliable everyday printing</small></span></label><label class="priority"><input type="radio" name="priority" value="quality"><span class="priority-inner"><span class="priority-icon">✧</span><strong>Quality</strong><small>Cleaner surfaces & detail</small></span></label><label class="priority"><input type="radio" name="priority" value="speed"><span class="priority-inner"><span class="priority-icon">ϟ</span><strong>Speed</strong><small>Faster functional prototypes</small></span></label><label class="priority"><input type="radio" name="priority" value="strength"><span class="priority-inner"><span class="priority-icon">⬢</span><strong>Strength</strong><small>More walls & robust infill</small></span></label></div>
+              <div class="field-pair settings-row"><label class="field"><span>Model purpose</span><select id="purposeSelect"><option value="functional">Functional part / organizer</option><option value="decorative">Decorative object</option><option value="miniature">Small detailed model</option><option value="mechanical">Mechanical / load-bearing*</option></select></label><label class="field"><span>Support preference</span><select id="supportSelect"><option value="auto">Assess model (suggest only)</option><option value="off">No supports</option><option value="normal">Normal supports</option><option value="tree">Organic / tree supports</option></select></label></div>
+              <div class="field-pair"><label class="field"><span>Plate adhesion</span><select id="adhesionSelect"><option value="auto">Automatic recommendation</option><option value="none">No brim</option><option value="brim">Outer brim</option></select></label><label class="field"><span>Humidity / filament condition</span><select id="drySelect"><option value="normal">Dry / stored properly</option><option value="unknown">Unknown or damp</option></select></label></div>
+              <button id="generateBtn" type="button" class="btn btn-primary"><span>Generate optimized settings</span><span>↗</span></button>
+            </section>
+            <section id="results" class="panel results-panel" aria-labelledby="results-title"><div class="panel-heading"><div><span class="step green">✓</span><h2 id="results-title">Recommended print profile</h2></div><span class="ready-tag">LIVE RECOMMENDATION</span></div>
+              <div class="results-header"><div><div class="eyebrow">OPTIMIZED STARTING POINT</div><h3 id="resultName">Balanced / Inland PLA Pro</h3><p id="resultDescription">A reliable baseline for your printer and material.</p></div><div id="confidence" class="confidence">CALIBRATION NEEDED</div></div>
+              <div class="metric-grid"><div class="metric"><small>LAYER HEIGHT</small><strong id="metricLayer">0.30 <em>mm</em></strong></div><div class="metric"><small>NOZZLE</small><strong id="metricNozzle">220 <em>°C</em></strong></div><div class="metric"><small>BUILD PLATE</small><strong id="metricBed">55 <em>°C</em></strong></div><div class="metric"><small>MAX VOLUME FLOW</small><strong id="metricFlow">16 <em>mm³/s</em></strong></div></div>
+              <div class="tabbar" role="tablist" aria-label="Settings sections"><button type="button" class="tab active" data-tab="speeds" role="tab" aria-selected="true">Speeds</button><button type="button" class="tab" data-tab="quality" role="tab" aria-selected="false">Quality</button><button type="button" class="tab" data-tab="filament" role="tab" aria-selected="false">Filament</button><button type="button" class="tab" data-tab="advanced" role="tab" aria-selected="false">Advanced</button></div>
+              <div id="settingsTable" class="settings-table" aria-live="polite"></div>
+              <div id="advice" class="advice"></div>
+              <div class="export-zone"><div><strong>Ready for OrcaSlicer?</strong><small>Export editable JSON presets. Check the base preset name before importing.</small></div><label class="field export-base"><span>OrcaSlicer base process name (must match your installed preset)</span><input id="basePreset" type="text" spellcheck="false" value="0.30mm Standard @Flashforge AD5M Pro 0.6 Nozzle" placeholder="Paste the exact base process name"></label><div class="export-buttons"><button id="downloadProcess" type="button" class="btn btn-secondary">↓ Process JSON</button><button id="downloadFilament" type="button" class="btn btn-secondary">↓ Filament JSON</button><button id="downloadReport" type="button" class="btn btn-outline">↓ Full report</button></div></div>
+            </section>
+          </div>
+        </div>
+        <section id="guide" class="guide"><div><div class="eyebrow accent">READ BEFORE PRINTING</div><h2>An advisor, not a slicer.</h2><p>LayerLab calculates starting settings and reads model geometry. It does <strong>not</strong> produce G-code, slice toolpaths, verify watertightness, or predict exact print time and filament use. For those, open the model in OrcaSlicer and use <strong>Slice Plate</strong>.</p></div><div class="guide-cards"><div><b>01</b><strong>Fit check</strong><span>Model bounding box vs. printer volume; orientation must be confirmed in the slicer.</span></div><div><b>02</b><strong>Flow safety</strong><span>Volumetric limits cap practical extrusion speed; run your printer's calibration.</span></div><div><b>03</b><strong>Export presets</strong><span>JSON process and filament settings are starting points. Import compatibility depends on the target Orca profile.</span></div></div></section>
+        <footer class="footer"><span>LAYERLAB / LOCAL 3D PRINT ANALYSIS</span><span>Reference: <a href="https://www.flashforge.com/products/adventurer-5m-pro-3d-printer" target="_blank" rel="noopener">Flashforge</a> · <a href="https://www.microcenter.com/product/611532/175mm_pla_plus_pla%29_3d_printer_filament_1_kg_22_lbs%29_spool_-_black_dimensional_accuracy_--_005_mm%2C_fits_most_fdm-fff_printers%2C_odor_free%2C_clog_free" target="_blank" rel="noopener">Inland PLA Pro</a> · <a href="https://github.com/OrcaSlicer/OrcaSlicer/wiki/how_to_create_profiles" target="_blank" rel="noopener">OrcaSlicer</a></span></footer>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
